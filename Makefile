@@ -1,2 +1,4 @@
-main.wasm: main.c
-	$(CC) -o $@ $< -nostdlib -static --target=wasm32 -Wl,--no-entry -Oz
+WAT2WASM = wat2wasm
+
+main.wasm: main.wat
+	$(WAT2WASM) main.wat
