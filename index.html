@@ -12,15 +12,20 @@ input[type="number"] {
 <h1>64bit integers in wasm</h1>
 </header>
 
+<nav>
+<h2>Status</h2>
+<p id=status>
+</nav>
+
 <main>
-<p>Enter two integers below:
+<h2>Enter two integers below:</h2>
 <input type=number>
 </input>
 
 <input type=number>
 </input>
 
-<p>Result:
+<h2>Result:</h2>
 <p>Sum: <span id=result-sum></span>
 </main>
 
@@ -28,7 +33,14 @@ input[type="number"] {
 const e = {
    inputs: document.querySelectorAll("input[type='number']"),
    sum: document.getElementById("result-sum"),
+   status: document.getElementById("status"),
 };
+
+function log(msg) {
+   e.status.textContent += "\n" + msg;
+}
+
+log("Loaded html elements")
 
 let wasm_exports;
 
@@ -36,8 +48,32 @@ fetch("main.wasm")
 .then(response => response.arrayBuffer())
 .then(bytes => WebAssembly.compile(bytes))
 .then(module => WebAssembly.instantiate(module))
-.then(instance => { wasm_exports = instance.exports; })
-;
+.then(instance => {
+   wasm_exports = instance.exports;
+//    log(`Loaded wasm exports`);
+//    for (const item of Object.getOwnPropertyNames(instance.exports))
+//       alert(item)
+})
+.catch(e => log(`Could not load wasm: ${e}`));
 
-alert(wasm_exports);
+
+function add_and_show() {
+   const [x, y] = e.inputs;
+   const [x0, y0] = [x, y].map(elm => BigInt(elm.value))
+
+   const sum = wasm_exports.add(x0, y0);
+   e.sum.textContent = sum;
+}
+
+Array.prototype.forEach.call(e.inputs, (elm) => {
+   elm.addEventListener("input", () => {
+      try {
+	 add_and_show();
+      } catch (e) {
+	 log(e);
+      }
+   });
+   log("Set event listener for input");
+});
+
 </script>
