@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset=UTF-8>
+<title>64bit integers in wasm</title>
+<meta name=viewport content=width=device-width,initial-scale=1>
+<style>
+input[type="number"] {
+   width: 100%;
+}
+</style>
+
+<header>
+<h1>64bit integers in wasm</h1>
+</header>
+
+<main>
+<p>Enter two integers below:
+<input type=number>
+</input>
+
+<input type=number>
+</input>
+
+<p>Result:
+<p>Sum: <span id=result-sum></span>
+</main>
+
+<script>
+const e = {
+   inputs: document.querySelectorAll("input[type='number']"),
+   sum: document.getElementById("result-sum"),
+};
+
+let wasm_exports;
+
+fetch("main.wasm")
+.then(response => response.arrayBuffer())
+.then(bytes => WebAssembly.compile(bytes))
+.then(module => WebAssembly.instantiate(module))
+.then(instance => { wasm_exports = instance.exports; })
+;
+
+alert(wasm_exports);
+</script>
